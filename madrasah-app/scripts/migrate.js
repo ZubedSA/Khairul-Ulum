@@ -4,15 +4,18 @@
 
 const fs = require('fs');
 const path = require('path');
+const dotenv = require('dotenv');
 
-const SUPABASE_URL = 'https://wxyvoimgnuouhwsnfojj.supabase.co';
-const SERVICE_ROLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4eXZvaW1nbnVvdWh3c25mb2pqIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2ODQ5ODM5MiwiZXhwIjoyMDg0MDc0MzkyfQ.hsCKQn43nB0O5zZ3ZgSX2gKC4i3yD_hk5R80ISavCq0';
+dotenv.config({ path: path.resolve(__dirname, '..', '.env.local') });
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 async function runMigration() {
-    const sqlPath = path.join(__dirname, '..', 'supabase', 'migrations', '001_initial_schema.sql');
+    const sqlPath = path.join(__dirname, '..', 'supabase', 'complete_setup.sql');
     const sql = fs.readFileSync(sqlPath, 'utf8');
 
-    console.log('Running database migration...');
+    console.log('Running database migration for:', SUPABASE_URL);
 
     try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/exec_sql`, {
@@ -26,24 +29,13 @@ async function runMigration() {
         });
 
         if (!response.ok) {
-            // Try direct pg endpoint
-            console.log('Trying direct query...');
-
-            // Split SQL into chunks and send each one
-            const statements = sql.split(';').filter(s => s.trim().length > 0);
-            console.log(`Found ${statements.length} statements to execute`);
-
-            for (let i = 0; i < statements.length; i++) {
-                console.log(`Executing statement ${i + 1}/${statements.length}...`);
-            }
-
-            console.log('\n⚠️  Unable to run SQL via REST API.');
-            console.log('Please run the SQL migration manually:');
-            console.log('1. Go to https://supabase.com/dashboard');
-            console.log('2. Open your project');
-            console.log('3. Go to SQL Editor');
-            console.log('4. Copy and paste the contents of supabase/migrations/001_initial_schema.sql');
-            console.log('5. Click Run');
+            console.log('\n⚠️  Unable to run SQL via REST API (exec_sql rpc is disabled by default).');
+            console.log('Silakan jalankan SQL migration secara langsung melalui Supabase Dashboard:');
+            console.log('1. Buka https://supabase.com/dashboard');
+            console.log('2. Buka proyek Anda');
+            console.log('3. Masuk ke menu "SQL Editor"');
+            console.log('4. Copy & Paste seluruh isi file: supabase/complete_setup.sql');
+            console.log('5. Klik tombol "Run"');
             return;
         }
 
@@ -52,12 +44,12 @@ async function runMigration() {
         console.log(result);
     } catch (error) {
         console.error('Error running migration:', error.message);
-        console.log('\n⚠️  Please run the SQL migration manually:');
-        console.log('1. Go to https://supabase.com/dashboard');
-        console.log('2. Open your project');
-        console.log('3. Go to SQL Editor');
-        console.log('4. Copy and paste the contents of supabase/migrations/001_initial_schema.sql');
-        console.log('5. Click Run');
+        console.log('\n⚠️  Silakan jalankan SQL migration melalui Supabase Dashboard:');
+        console.log('1. Buka https://supabase.com/dashboard');
+        console.log('2. Buka proyek Anda');
+        console.log('3. Masuk ke menu "SQL Editor"');
+        console.log('4. Copy & Paste seluruh isi file: supabase/complete_setup.sql');
+        console.log('5. Klik tombol "Run"');
     }
 }
 
